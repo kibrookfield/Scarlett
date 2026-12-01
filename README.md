@@ -28,7 +28,7 @@ Internal crate and executable names remain `victory`.
 
 ## Inherited runtime and compatibility guide
 
-The following upstream guide is retained as baseline setup, compatibility, logging, options, known limitations and attribution. Its download links, release names and reported measurements refer to VIctory-NVIDIA, not to a tested ScarlettX release. Use this repository's build instructions above for the new development line.
+The following upstream guide is retained as baseline setup, compatibility, logging, options, known limitations and attribution. Its download and clone instructions point at this repository; its reported measurements and the documents it links are VIctory-NVIDIA's.
 
 ## VIctory on NVIDIA
 
@@ -74,12 +74,13 @@ The following upstream guide is retained as baseline setup, compatibility, loggi
 
 **The easy way: one file, nothing to build**
 
-1. Download `victory.exe` from the
-   [latest release](https://github.com/trustno1-coder/VIctory-NVIDIA/releases/latest).
-2. Put it into the folder of **your own dump** of the title's Xbox Series
-   build v1.0.2.1, next to `game_scarlett_master.exe`.
-3. Double-click it. Windows may say the publisher is unknown (the file is not
-   signed): "More info", then "Run anyway".
+1. Download `ScarlettX-windows-x64.zip` from the
+   [latest release](https://github.com/kibrookfield/Scarlett/releases/latest)
+   and extract it to a folder of its own.
+2. Run `Play-VIctory.cmd "<your dump>\game_scarlett_master.exe"`, pointing at
+   **your own dump** of the title's Xbox Series build v1.0.2.1. Windows may say
+   the publisher is unknown (the files are not signed): "More info", then
+   "Run anyway".
 
 - The first start asks once whether to download NVIDIA's DLSS and frame
   generation files (about 70 MB) from NVIDIA's own GitHub. They are NVIDIA's
@@ -140,8 +141,8 @@ Install [Rust](https://rustup.rs) and the
 with "Desktop development with C++", then in PowerShell:
 
 ```powershell
-git clone https://github.com/trustno1-coder/VIctory-NVIDIA
-cd VIctory-NVIDIA
+git clone https://github.com/kibrookfield/Scarlett
+cd Scarlett
 .\Get-NVIDIA-DLSS.cmd
 powershell -ExecutionPolicy Bypass -File scripts\play-nvidia.ps1 -Exe 'D:\Games\MyDump\game_scarlett_master.exe'
 ```
@@ -276,8 +277,8 @@ On 2026-11-26 this fork moved onto
 (`02fc18a`, GPL-3.0-or-later). On the same PC it ran the same rooms at close to
 twice the frame rate of what this fork had, at a higher resolution, so its
 tree is now this one's, with its history kept, and this fork's own additions
-are on top. What foxhound is and how it got there is in its own README, kept as
-[docs/README-foxhound.md](https://github.com/trustno1-coder/VIctory-NVIDIA/blob/main/docs/README-foxhound.md); its measurements are in
+are on top. What foxhound is and how it got there is in its own README, kept in
+the [foxhound repository](https://github.com/readmet3xt-lab/foxhound); its measurements are in
 [docs/findings.md](https://github.com/trustno1-coder/VIctory-NVIDIA/blob/main/docs/findings.md).
 
 What foxhound brings:
@@ -338,8 +339,8 @@ title's Xbox Series build v1.0.2.1 (the folder with
 `game_scarlett_master.exe`).
 
 ```powershell
-git clone https://github.com/trustno1-coder/VIctory-NVIDIA
-cd VIctory-NVIDIA
+git clone https://github.com/kibrookfield/Scarlett
+cd Scarlett
 copy victory.example.toml victory.toml      # then set game_dir to your dump's folder, outside this one
 .\Get-NVIDIA-DLSS.cmd                        # once: NVIDIA's DLSS and frame generation files, about 70 MB
 scripts\play-nvidia.ps1 -Exe 'D:\Games\MyDump\game_scarlett_master.exe'
@@ -376,8 +377,6 @@ delete that file to go back to them. Full screen: start the game, then run
 
 ### How it works, and the findings
 
-- [docs/README-foxhound.md](https://github.com/trustno1-coder/VIctory-NVIDIA/blob/main/docs/README-foxhound.md): foxhound's own README
-  (set-up by hand, warming up, its switches).
 - [docs/architecture.md](https://github.com/trustno1-coder/VIctory-NVIDIA/blob/main/docs/architecture.md): the layer's parts.
 - [docs/findings.md](https://github.com/trustno1-coder/VIctory-NVIDIA/blob/main/docs/findings.md): measurements behind the choices.
 - [docs/dlss.md](https://github.com/trustno1-coder/VIctory-NVIDIA/blob/main/docs/dlss.md): DLSS and Frame Generation.
@@ -417,6 +416,4 @@ that is not covered is named in [docs/asset-policy.md](https://github.com/trustn
 
 Set `VICTORY_PLUGIN_RELOAD=1` before launch to watch `*.reload.dll` and
 `*.reload.asi` API payloads in the title's `plugins` and `asi` folders. Rebuilt
-HLE handlers take effect while the title stays open. See
-[the reload contract](https://github.com/trustno1-coder/VIctory-NVIDIA/blob/main/docs/plugin-reload.md) and
-[worktree trial candidates](https://github.com/trustno1-coder/VIctory-NVIDIA/blob/main/docs/worktree-trials.md).
+HLE handlers take effect while the title stays open.

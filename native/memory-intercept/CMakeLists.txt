@@ -1,0 +1,56 @@
+cmake_minimum_required(VERSION 3.25)
+project(VdMemoryIntercept VERSION 0.1.0 LANGUAGES CXX)
+
+if(NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
+    message(FATAL_ERROR "The transient interception ABI requires a 64-bit build")
+endif()
+
+add_library(vd_memory_intercept SHARED src/vd_intercept.cpp)
+if(MSVC AND WIN32)
+    enable_language(ASM_MASM)
+    target_sources(vd_memory_intercept PRIVATE src/copy_hook.cpp src/copy_thunk.asm)
+    target_sources(vd_memory_intercept PRIVATE src/phase_hook.cpp src/phase_thunk.asm)
+    target_link_libraries(vd_memory_intercept PRIVATE bcrypt)
+    add_executable(vd_copy_hook_harness tests/copy_hook_harness.cpp tests/copy_state.asm
+        src/copy_hook.cpp src/copy_thunk.asm)
+    target_sources(vd_copy_hook_harness PRIVATE src/phase_hook.cpp src/phase_thunk.asm)
+    target_compile_features(vd_copy_hook_harness PRIVATE cxx_std_20)
+    target_include_directories(vd_copy_hook_harness PRIVATE include)
+    target_compile_definitions(vd_copy_hook_harness PRIVATE VD_INTERCEPT_EXPORTS VD_COPY_HOOK_TESTING)
+    target_compile_options(vd_copy_hook_harness PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:/W4;/WX;/permissive->")
+    target_link_libraries(vd_copy_hook_harness PRIVATE bcrypt)
+endif()
+target_compile_features(vd_memory_intercept PUBLIC cxx_std_20)
+target_include_directories(vd_memory_intercept PUBLIC include)
+target_compile_definitions(vd_memory_intercept PRIVATE VD_INTERCEPT_EXPORTS)
+
+add_executable(vd_intercept_harness tests/harness.cpp)
+target_compile_features(vd_intercept_harness PRIVATE cxx_std_20)
+target_link_libraries(vd_intercept_harness PRIVATE vd_memory_intercept)
+
+if(MSVC)
+    target_compile_options(vd_memory_intercept PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:/W4;/WX;/permissive->")
+    target_compile_options(vd_intercept_harness PRIVATE /W4 /WX /permissive-)
+else()
+    target_compile_options(vd_memory_intercept PRIVATE -Wall -Wextra -Werror -pedantic)
+    target_compile_options(vd_intercept_harness PRIVATE -Wall -Wextra -Werror -pedantic)
+endif()
+
+enable_testing()
+add_test(NAME vd_intercept_harness COMMAND vd_intercept_harness)
+add_test(NAME vd_intercept_counters_only COMMAND vd_intercept_harness --counters-only)
+add_test(NAME vd_intercept_configuration_race COMMAND vd_intercept_harness --configuration-race)
+if(TARGET vd_copy_hook_harness)
+    add_test(NAME vd_copy_hook_harness COMMAND vd_copy_hook_harness)
+    add_test(NAME vd_ring_hook_partial COMMAND vd_copy_hook_harness --ring-partial)
+    add_test(NAME vd_ring_hook_throw COMMAND vd_copy_hook_harness --ring-throw)
+    add_test(NAME vd_phase_hook COMMAND vd_copy_hook_harness --phase)
+    add_test(NAME vd_phase_partial COMMAND vd_copy_hook_harness --phase-partial)
+    add_test(NAME vd_phase_throw COMMAND vd_copy_hook_harness --phase-throw)
+    add_test(NAME vd_phase_nested COMMAND vd_copy_hook_harness --phase-nested)
+    set_tests_properties(
+        vd_copy_hook_harness vd_ring_hook_partial vd_ring_hook_throw
+        vd_phase_hook vd_phase_partial vd_phase_throw vd_phase_nested
+        PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 30
+    )
+endif()

@@ -1,0 +1,4 @@
+LIBRARY xmem.dll
+EXPORTS
+    XMemAllocatePhysicalPages
+    XMemFreePhysicalPages

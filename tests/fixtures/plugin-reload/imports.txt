@@ -1,0 +1,7 @@
+LIBRARY test-reload.dll
+EXPORTS
+    ProbeValue
+    ProbeOrdinal @4 NONAME
+    ProbeFloat
+    ProbeMany
+    ProbeData DATA
